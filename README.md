@@ -2,7 +2,7 @@
 
 Wanderlust is a travel-stay listing platform built with Node.js, Express, MongoDB, and server-rendered EJS views. Users can browse places to stay, filter listings by category, sort results, and view detailed listing information.
 
-Authenticated users can create and manage their own listings, upload listing images, leave reviews, and save listings to a persistent wishlist. The application was built as a full-stack marketplace-style project to bring listing management, authentication, image storage, and user feedback together in one experience.
+Authenticated users can create and manage their own listings, upload listing images, leave reviews, save listings to a persistent wishlist, and make bookings. The application was built as a full-stack marketplace-style project to bring listing management, authentication, image storage, booking, and user feedback together in one experience.
 
 ## Features
 
@@ -13,6 +13,7 @@ Authenticated users can create and manage their own listings, upload listing ima
 - Sign up, log in, log out, and maintain sessions with Passport and MongoDB-backed session storage.
 - Add and delete star-rated reviews with server-side Joi validation.
 - Add and remove listings from a MongoDB-backed wishlist.
+- Check listing availability, instantly confirm bookings, view booking history, and cancel upcoming bookings.
 - Browse listings with text search, category filters, sorting, and pagination.
 - Capture listing coordinates and display them on an interactive Leaflet map.
 - Display flash messages and a custom error page for invalid requests.
@@ -54,7 +55,7 @@ major_project_1/
 ├── CloudConfig.js         # Cloudinary configuration
 ├── Schema.js              # Joi validation schemas
 ├── middleware.js          # Authentication and ownership middleware
-├── controller/            # Listing, review, user, and wishlist controllers
+├── controller/            # Listing, review, user, wishlist, and booking controllers
 ├── models/                # Listing, review, user, wishlist, and booking models
 ├── routes/                # Express route modules
 ├── views/                 # EJS pages, layouts, and partials
@@ -139,6 +140,10 @@ Never commit `.env` or real credentials. The repository's `.gitignore` already e
 | DELETE | `/listings/:id` | Delete a listing |
 | POST | `/listings/:id/reviews` | Add a review |
 | DELETE | `/listings/:id/reviews/:reviewId` | Delete a review |
+| POST | `/bookings/:listingId/availability` | Check whether requested dates are available |
+| POST | `/bookings/:listingId` | Create an instantly confirmed booking |
+| GET | `/bookings/my-bookings` | View the current user's bookings |
+| POST | `/bookings/:bookingId/cancel` | Cancel an upcoming booking owned by the current user |
 | PUT | `/wishlist/:listingId` | Add a listing to the current user's wishlist |
 | DELETE | `/wishlist/:listingId` | Remove a listing from the current user's wishlist |
 | GET | `/wishlist` | Return the current user's wishlist as JSON |
@@ -149,7 +154,13 @@ Never commit `.env` or real credentials. The repository's `.gitignore` already e
 | POST | `/login` | Authenticate a user |
 | GET | `/logout` | End the current session |
 
-Listing creation, editing, deletion, and review submission require authentication. Editing and deleting listings also require ownership.
+Listing creation, editing, deletion, review submission, and all booking actions require authentication. Editing and deleting listings also require ownership. Review deletion is limited to the review author or listing owner.
+
+## Booking Flow
+
+Guests must log in to check availability or book. After login, they return to the listing they were viewing. The server validates the date range and checks for overlapping bookings again when the booking is submitted. New bookings are confirmed immediately and appear on the **My bookings** page.
+
+Guests can cancel their own upcoming bookings. Cancelled bookings no longer block those dates. Confirmed bookings with checkout dates in the past are marked completed when the user opens **My bookings**. Existing bookings already marked `pending` remain pending; new bookings are not created with that status. The application does not currently collect online payments.
 
 ## Sample Data
 
@@ -169,9 +180,7 @@ Automated tests have not been added yet. The current `npm test` script is the de
 
 - Add automated unit and integration tests.
 - Add pagination and full-text search for listings.
-- Add authorization checks for review deletion.
 - Add production deployment configuration and monitoring.
-- Add booking and availability management.
 
 ## Contributing
 

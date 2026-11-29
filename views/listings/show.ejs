@@ -233,6 +233,7 @@
                         <span>/ night</span>
                     </div>
 
+                    <% if (Curruser) { %>
                     <form id="booking-form" action="/bookings/<%= listing._id %>" method="POST" data-price="<%=listing.price %>">
 
                         <input
@@ -329,6 +330,17 @@
                     <p class="text-muted text-center mt-3 mb-0 small">
                         Your booking is confirmed immediately. No online payment is collected.
                     </p>
+                    <% } else { %>
+                    <div class="booking-login-prompt">
+                        <p>Log in to check availability and book this stay.</p>
+                        <a
+                            class="btn btn-dark w-100"
+                            href="/login?returnTo=%2Flistings%2F<%= listing._id %>"
+                        >
+                            Log in to book
+                        </a>
+                    </div>
+                    <% } %>
 
                 </div>
 
@@ -342,4 +354,6 @@
     
     <script src="/leaflet/leaflet.js"></script>
     <script src="/js/showMap.js"></script>
+    <% if (Curruser) { %>
     <script src="/js/booking.js"></script>
+    <% } %>

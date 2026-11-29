@@ -2,8 +2,14 @@ const Listing = require("./models/listing");
 
 module.exports.isLoggedIn = (req, res, next) => {
   if (!req.isAuthenticated()) {
-    req.session.redirectUrl = req.originalUrl;
-    req.flash("error", "login to get access of listings");
+    if (req.baseUrl === "/bookings" && req.params.listingId) {
+      req.session.redirectUrl = `/listings/${req.params.listingId}`;
+    } else if (req.baseUrl === "/bookings" && req.params.bookingId) {
+      req.session.redirectUrl = "/bookings/my-bookings";
+    } else {
+      req.session.redirectUrl = req.originalUrl;
+    }
+    req.flash("error", "Please log in to continue.");
     return res.redirect("/login");
   }
   next();

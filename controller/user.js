@@ -20,6 +20,14 @@ module.exports.signup = async (req, res, next) => {
 };
 
 module.exports.renderLoginform = (req, res) => {
+  const returnTo = req.query.returnTo;
+  if (
+    typeof returnTo === "string" &&
+    /^\/listings\/[a-f\d]{24}$/i.test(returnTo)
+  ) {
+    req.session.redirectUrl = returnTo;
+  }
+
   res.render("users/login.ejs");
 };
 

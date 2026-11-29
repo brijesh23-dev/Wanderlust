@@ -847,6 +847,19 @@ li {
   color: var(--text-secondary);
 }
 
+.booking-login-prompt p {
+  margin-bottom: var(--space-4);
+  color: var(--text-secondary);
+}
+
+.booking-login-prompt .btn {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
 .booking-card .form-control {
     font-size: 0.9rem;
 }

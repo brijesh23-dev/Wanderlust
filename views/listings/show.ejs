@@ -1,15 +1,15 @@
 <% layout('layouts/boilerplate') %>
 
     
-<div class="container mt-4">
+<div class="container detail-page mt-4">
     <div class="row g-4">
 
         <!-- LEFT COLUMN: LISTING DETAILS -->
         <div class="col-12 col-lg-8">
 
-            <h3 class="mb-3">
+            <h1 class="listing-detail-title mb-3">
                 <%= listing.title %>
-            </h3>
+            </h1>
 
             <div class="listing-card show-card">
 
@@ -22,35 +22,33 @@
                     alt="<%= listing.title %>"
                 >
 
-                <div class="card-body">
+                <div class="listing-detail-body">
 
-                    <p class="card-text">
-                        <i>Owned by @<b><%= listing.owner.username %></b></i>
-                    </p>
+                    <div class="listing-owner">
+                        <span>Hosted by</span>
+                        <strong>@<%= listing.owner.username %></strong>
+                    </div>
 
-                    <p class="card-text">
+                    <p class="listing-description">
                         <%= listing.description %>
                     </p>
 
-                    <p class="card-text">
-                        <b>₹<%= listing.price.toLocaleString("en-IN") %></b> / night
-                    </p>
-
-                    <p class="card-text">
-                        <%= listing.location %>
-                    </p>
-
-                    <p class="card-text">
-                        <%= listing.country %>
-                    </p>
+                    <div class="listing-location-detail">
+                        <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                        <span><%= listing.location %>, <%= listing.country %></span>
+                    </div>
 
                 </div>
 
                 <!-- MAP -->
-                <div
-                    id="map"
-                    data-coordinates="<%= JSON.stringify(listing.geometry.coordinates) %>"
-                ></div>
+                <div class="map-section">
+                    <h2>Where you'll be</h2>
+                    <div
+                        id="map"
+                        data-coordinates="<%= JSON.stringify(listing.geometry.coordinates) %>"
+                        aria-label="Map showing the listing location"
+                    ></div>
+                </div>
 
             </div>
 
@@ -84,7 +82,7 @@
 
                 <hr>
 
-                <% if (Curruser && listing.owner._id.equals(Curruser._id)) { %>
+                <% if (Curruser) { %>
 
                     <h4>Leave a Review</h4>
 
@@ -161,28 +159,30 @@
 
                 <hr>
 
-                <p><b>All reviews</b></p>
+                <h2 class="reviews-heading">Guest reviews</h2>
 
                 <div class="row g-3">
+
+                    <% if (!listing.reviews || listing.reviews.length === 0) { %>
+                        <div class="col-12">
+                            <p class="reviews-empty">No reviews yet. Be the first to share your experience.</p>
+                        </div>
+                    <% } %>
 
                     <% for (let review of listing.reviews) { %>
 
                         <div class="col-12 col-sm-6">
 
-                            <div class="card h-100">
+                            <article class="review-card h-100">
 
                                 <div class="card-body">
 
-                                    <h5 class="card-title">
-                                        Created by @<i><%= review.author ? review.author.username : "Unknown" %></i>
-                                    </h5>
+                                    <h3 class="review-author">
+                                        @<%= review.author ? review.author.username : "Unknown" %>
+                                    </h3>
 
-                                    <p class="card-text">
+                                    <p class="review-comment">
                                         <%= review.comment %>
-                                    </p>
-
-                                    <p class="card-text">
-                                        <%= review.rating %> stars
                                     </p>
 
                                     <p
@@ -192,21 +192,23 @@
                                         Rated: <%= review.rating %> stars
                                     </p>
 
-                                    <form
-                                        method="POST"
-                                        action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE"
-                                    >
-                                        <button
-                                            class="btn btn-sm btn-dark mb-3"
-                                            type="submit"
+                                    <% if (Curruser && ((review.author && review.author._id.equals(Curruser._id)) || listing.owner._id.equals(Curruser._id))) { %>
+                                        <form
+                                            method="POST"
+                                            action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE"
                                         >
-                                            Delete
-                                        </button>
-                                    </form>
+                                            <button
+                                                class="btn btn-sm btn-outline-danger review-delete"
+                                                type="submit"
+                                            >
+                                                Delete review
+                                            </button>
+                                        </form>
+                                    <% } %>
 
                                 </div>
 
-                            </div>
+                            </article>
 
                         </div>
 
@@ -222,16 +224,16 @@
         <!-- RIGHT COLUMN: BOOKING CARD -->
         <div class="col-12 col-lg-4">
 
-            <div class="card shadow-sm booking-card">
+            <aside class="card shadow-sm booking-card" aria-label="Booking details">
 
                 <div class="card-body">
 
-                    <h4 class="mb-3">
-                        ₹<%= listing.price.toLocaleString("en-IN") %>
-                        <small class="text-muted fs-6">/ night</small>
-                    </h4>
+                    <div class="booking-price mb-3">
+                        <strong>₹<%= listing.price.toLocaleString("en-IN") %></strong>
+                        <span>/ night</span>
+                    </div>
 
-                    <form id="booking-form" action="/bookings/<%= listing._id %>" method="POST">
+                    <form id="booking-form" action="/bookings/<%= listing._id %>" method="POST" data-price="<%=listing.price %>">
 
                         <input
                             type="hidden"
@@ -241,7 +243,7 @@
 
                         <div class="row g-2">
 
-                            <div class="col-6">
+                            <div class="col-12 col-sm-6 col-lg-12 col-xl-6">
 
                                 <label for="checkIn" class="form-label">
                                     Check-in
@@ -257,7 +259,7 @@
 
                             </div>
 
-                            <div class="col-6">
+                            <div class="col-12 col-sm-6 col-lg-12 col-xl-6">
 
                                 <label for="checkOut" class="form-label">
                                     Check-out
@@ -278,7 +280,7 @@
                         <button
                             type="button"
                             id="check-availability"
-                            class="btn btn-danger w-100 mt-3"
+                            class="btn btn-dark w-100 mt-3"
                         >
                             Check Availability
                         </button>
@@ -330,7 +332,7 @@
 
                 </div>
 
-            </div>
+            </aside>
 
         </div>
 

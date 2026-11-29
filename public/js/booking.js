@@ -7,9 +7,31 @@ const totalPrice = document.getElementById("total-price");
 const checkIn = document.getElementById("checkIn");
 const checkOut = document.getElementById("checkOut");
 
-const pricePerNight = Number(
-  document.querySelector(".booking-card h4").textContent.replace(/[^\d.-]/g, ""),
-);
+const pricePerNight = Number(bookingForm.dataset.price);
+const today = new Date();
+const todayValue = [
+  today.getFullYear(),
+  String(today.getMonth() + 1).padStart(2, "0"),
+  String(today.getDate()).padStart(2, "0"),
+].join("-");
+
+checkIn.min = todayValue;
+
+const resetAvailability = () => {
+  availabilityResult.textContent = "";
+  availabilityResult.className = "mt-3";
+  priceBreakdown.classList.add("d-none");
+};
+
+checkIn.addEventListener("change", () => {
+  checkOut.min = checkIn.value || todayValue;
+  if (checkOut.value && checkOut.value <= checkIn.value) {
+    checkOut.value = "";
+  }
+  resetAvailability();
+});
+
+checkOut.addEventListener("change", resetAvailability);
 
 availabilityButton.addEventListener("click", async () => {
   if (!bookingForm.reportValidity()) return;

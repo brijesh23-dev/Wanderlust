@@ -5,6 +5,18 @@ const wrapAsync = require("../utils/wrapAsync.js");
 
 const router = express.Router();
 
+router.get(
+  "/my-bookings",
+  isLoggedIn,
+  wrapAsync(bookingController.myBookings),
+);
+
+router.post(
+  "/:bookingId/cancel",
+  isLoggedIn,
+  wrapAsync(bookingController.cancelBooking),
+);
+
 router.post(
   "/:listingId/availability",
   isLoggedIn,

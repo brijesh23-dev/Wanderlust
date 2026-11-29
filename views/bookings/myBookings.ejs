@@ -1,0 +1,84 @@
+<% layout('layouts/boilerplate') %>
+
+<main class="my-bookings-page">
+  <header class="my-bookings-header">
+    <h1>My bookings</h1>
+    <p>Your confirmed stays and booking history.</p>
+  </header>
+
+  <% if (!bookings.length) { %>
+    <section class="bookings-empty" aria-labelledby="bookings-empty-title">
+      <h2 id="bookings-empty-title">No bookings yet</h2>
+      <p>Your stays will appear here after you book a place.</p>
+      <a class="btn btn-dark" href="/listings">Explore stays</a>
+    </section>
+  <% } else { %>
+    <div class="bookings-list">
+      <% for (const booking of bookings) { %>
+        <article class="booking-item">
+          <% if (booking.listing) { %>
+            <a class="booking-item-image-link" href="/listings/<%= booking.listing._id %>" aria-label="View <%= booking.listing.title %>">
+              <% if (booking.listing.image && booking.listing.image.url) { %>
+                <img
+                  class="booking-item-image"
+                  src="<%= booking.listing.image.url.replace('/upload','/upload/w_480,h_360,c_fill,q_auto:good,f_auto/') %>"
+                  alt="<%= booking.listing.title %>"
+                  loading="lazy"
+                  decoding="async"
+                >
+              <% } else { %>
+                <span class="booking-item-image booking-item-image-missing" aria-hidden="true"></span>
+              <% } %>
+            </a>
+          <% } else { %>
+            <div class="booking-item-image booking-item-image-missing" aria-hidden="true"></div>
+          <% } %>
+
+          <div class="booking-item-content">
+            <div class="booking-item-heading">
+              <div>
+                <h2>
+                  <% if (booking.listing) { %>
+                    <a href="/listings/<%= booking.listing._id %>"><%= booking.listing.title %></a>
+                  <% } else { %>
+                    Listing unavailable
+                  <% } %>
+                </h2>
+                <% if (booking.listing) { %>
+                  <p class="booking-item-location"><%= booking.listing.location %>, <%= booking.listing.country %></p>
+                <% } %>
+              </div>
+              <span class="booking-status booking-status-<%= booking.status %>"><%= booking.status %></span>
+            </div>
+
+            <dl class="booking-item-details">
+              <div>
+                <dt>Check-in</dt>
+                <dd><%= booking.checkIn.toLocaleDateString("en-IN", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }) %></dd>
+              </div>
+              <div>
+                <dt>Check-out</dt>
+                <dd><%= booking.checkOut.toLocaleDateString("en-IN", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }) %></dd>
+              </div>
+              <div>
+                <dt>Total</dt>
+                <dd>₹<%= booking.totalPrice.toLocaleString("en-IN") %></dd>
+              </div>
+            </dl>
+
+            <% if (["pending", "confirmed"].includes(booking.status) && booking.checkIn > now) { %>
+              <form
+                class="booking-item-actions"
+                action="/bookings/<%= booking._id %>/cancel"
+                method="POST"
+                onsubmit="return confirm('Cancel this booking?')"
+              >
+                <button class="btn btn-outline-danger" type="submit">Cancel booking</button>
+              </form>
+            <% } %>
+          </div>
+        </article>
+      <% } %>
+    </div>
+  <% } %>
+</main>

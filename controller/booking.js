@@ -1,24 +1,48 @@
 const Booking = require("../models/booking.js");
 const Listing = require("../models/listing.js");
 
-const checkAvailability = async (req, res) => {
-  const { listingId } = req.params;
-  const { checkIn, checkOut } = req.body;
+const parseDateRange = (checkIn, checkOut) => {
+  const isDateOnly = (value) =>
+    typeof value === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    !Number.isNaN(Date.parse(value)) &&
+    new Date(value).toISOString().slice(0, 10) === value;
+
+  if (!isDateOnly(checkIn) || !isDateOnly(checkOut)) return null;
 
   const start = new Date(checkIn);
   const end = new Date(checkOut);
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end <= start) {
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+
+  if (start < today || end <= start) return null;
+  return { start, end };
+};
+
+const checkAvailability = async (req, res) => {
+  const { listingId } = req.params;
+  const { checkIn, checkOut } = req.body;
+  const dateRange = parseDateRange(checkIn, checkOut);
+  if (!dateRange) {
     return res.status(400).json({
       success: false,
-      message: "Check-out date must be after check-in date.",
+      message: "Choose a check-in date today or later and a later check-out date.",
+    });
+  }
+
+  const listing = await Listing.findById(listingId);
+  if (!listing) {
+    return res.status(404).json({
+      success: false,
+      message: "Listing not found.",
     });
   }
 
   const isAvailable = await Booking.findOne({
     listing: listingId,
     status: { $ne: "cancelled" },
-    checkIn: { $lt: end },
-    checkOut: { $gt: start },
+    checkIn: { $lt: dateRange.end },
+    checkOut: { $gt: dateRange.start },
   });
 
   if (isAvailable) {
@@ -37,11 +61,9 @@ const checkAvailability = async (req, res) => {
 const createBooking = async (req, res) => {
   const { listingId } = req.params;
   const { checkIn, checkOut } = req.body;
-  const start = new Date(checkIn);
-  const end = new Date(checkOut);
-
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end <= start) {
-    req.flash("error", "Check-out date must be after check-in date.");
+  const dateRange = parseDateRange(checkIn, checkOut);
+  if (!dateRange) {
+    req.flash("error", "Choose a check-in date today or later and a later check-out date.");
     return res.redirect(`/listings/${listingId}`);
   }
 
@@ -54,25 +76,72 @@ const createBooking = async (req, res) => {
   const isAvailable = await Booking.findOne({
     listing: listingId,
     status: { $ne: "cancelled" },
-    checkIn: { $lt: end },
-    checkOut: { $gt: start },
+    checkIn: { $lt: dateRange.end },
+    checkOut: { $gt: dateRange.start },
   });
   if (isAvailable) {
     req.flash("error", "Listing is currently unavailable for those dates.");
     return res.redirect(`/listings/${listingId}`);
   }
 
-  const totalNights = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+  const totalNights = (dateRange.end - dateRange.start) / (1000 * 60 * 60 * 24);
   await Booking.create({
     user: req.user._id,
     listing: listingId,
-    checkIn: start,
-    checkOut: end,
+    checkIn: dateRange.start,
+    checkOut: dateRange.end,
     totalPrice: totalNights * listing.price,
+    status: "confirmed",
   });
 
-  req.flash("success", "Booking confirmed.");
-  return res.redirect(`/listings/${listingId}`);
+  req.flash("success", "Your booking is confirmed.");
+  return res.redirect("/bookings/my-bookings");
 };
 
-module.exports = { checkAvailability, createBooking };
+const myBookings = async (req, res) => {
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+
+  await Booking.updateMany(
+    {
+      user: req.user._id,
+      status: "confirmed",
+      checkOut: { $lt: today },
+    },
+    { $set: { status: "completed" } },
+  );
+
+  const bookings = await Booking.find({ user: req.user._id })
+    .populate("listing")
+    .sort({ checkIn: -1 });
+
+  res.render("bookings/myBookings", { bookings, now: new Date() });
+};
+
+const cancelBooking = async (req, res) => {
+  const booking = await Booking.findOneAndUpdate(
+    {
+      _id: req.params.bookingId,
+      user: req.user._id,
+      status: { $in: ["pending", "confirmed"] },
+      checkIn: { $gt: new Date() },
+    },
+    { $set: { status: "cancelled" } },
+    { new: true },
+  );
+
+  if (!booking) {
+    req.flash("error", "This booking could not be found or is no longer cancellable.");
+    return res.redirect("/bookings/my-bookings");
+  }
+
+  req.flash("success", "Your booking has been cancelled.");
+  return res.redirect("/bookings/my-bookings");
+};
+
+module.exports = {
+  checkAvailability,
+  createBooking,
+  myBookings,
+  cancelBooking,
+};

@@ -8,14 +8,10 @@ const checkIn = document.getElementById("checkIn");
 const checkOut = document.getElementById("checkOut");
 
 const pricePerNight = Number(bookingForm.dataset.price);
-const today = new Date();
-const todayValue = [
-  today.getFullYear(),
-  String(today.getMonth() + 1).padStart(2, "0"),
-  String(today.getDate()).padStart(2, "0"),
-].join("-");
+const todayValue = new Date().toISOString().slice(0, 10);
 
 checkIn.min = todayValue;
+checkOut.min = todayValue;
 
 const resetAvailability = () => {
   availabilityResult.textContent = "";
@@ -33,23 +29,27 @@ checkIn.addEventListener("change", () => {
 
 checkOut.addEventListener("change", resetAvailability);
 
+bookingForm.addEventListener("submit", () => {
+  const confirmButton = document.getElementById("confirm-booking");
+  confirmButton.disabled = true;
+  confirmButton.textContent = "Confirming...";
+});
+
 availabilityButton.addEventListener("click", async () => {
   if (!bookingForm.reportValidity()) return;
 
   let response;
   let result;
   try {
-    response = await fetch(
-      `${bookingForm.action}/availability`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          checkIn: checkIn.value,
-          checkOut: checkOut.value,
-        }),
-      },
-    );
+    availabilityButton.disabled = true;
+    response = await fetch(`${bookingForm.action}/availability`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        checkIn: checkIn.value,
+        checkOut: checkOut.value,
+      }),
+    });
     result = await response.json();
   } catch {
     availabilityResult.textContent =
@@ -57,6 +57,8 @@ availabilityButton.addEventListener("click", async () => {
     availabilityResult.className = "mt-3 text-danger";
     priceBreakdown.classList.add("d-none");
     return;
+  } finally {
+    availabilityButton.disabled = false;
   }
 
   availabilityResult.textContent = result.message;
@@ -67,7 +69,8 @@ availabilityButton.addEventListener("click", async () => {
 
   if (response.ok) {
     const nights = Math.ceil(
-      (new Date(checkOut.value) - new Date(checkIn.value)) / (1000 * 60 * 60 * 24),
+      (new Date(checkOut.value) - new Date(checkIn.value)) /
+        (1000 * 60 * 60 * 24),
     );
     totalNights.textContent = nights;
     totalPrice.textContent = `₹${(nights * pricePerNight).toLocaleString("en-IN")}`;

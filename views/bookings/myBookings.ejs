@@ -14,7 +14,7 @@
     </section>
   <% } else { %>
     <div class="bookings-list">
-      <% for (const booking of bookings) { %>
+      <% for (const [index, booking] of bookings.entries()) { %>
         <article class="booking-item">
           <% if (booking.listing) { %>
             <a class="booking-item-image-link" href="/listings/<%= booking.listing._id %>" aria-label="View <%= booking.listing.title %>">
@@ -23,8 +23,9 @@
                   class="booking-item-image"
                   src="<%= booking.listing.image.url.replace('/upload','/upload/w_480,h_360,c_fill,q_auto:good,f_auto/') %>"
                   alt="<%= booking.listing.title %>"
-                  loading="lazy"
+                  loading="<%= index === 0 ? 'eager' : 'lazy' %>"
                   decoding="async"
+                  <% if (index === 0) { %>fetchpriority="high"<% } %>
                 >
               <% } else { %>
                 <span class="booking-item-image booking-item-image-missing" aria-hidden="true"></span>

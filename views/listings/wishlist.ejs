@@ -18,7 +18,7 @@
 
   <div class="row row-cols-lg-3 row-cols-md-2 row-cols-1 g-4">
 
-    <% listings.forEach((listing) => { %>
+    <% listings.forEach((listing, index) => { %>
 
     <div class="col">
       <div class="card h-100">
@@ -26,12 +26,17 @@
         <a href="/listings/<%= listing._id %>">
           <img
             src="<%= listing.image.url.replace('/upload', '/upload/w_600,h_400,c_fill,q_auto:good,f_auto/') %>"
+            srcset="<%= listing.image.url.replace('/upload', '/upload/w_320,h_213,c_fill,q_auto:good,f_auto/') %> 320w,
+                    <%= listing.image.url.replace('/upload', '/upload/w_480,h_320,c_fill,q_auto:good,f_auto/') %> 480w,
+                    <%= listing.image.url.replace('/upload', '/upload/w_768,h_512,c_fill,q_auto:good,f_auto/') %> 768w"
+            sizes="(min-width: 992px) 33vw, (min-width: 768px) 50vw, 100vw"
             class="card-img-top"
             alt="<%= listing.title %>"
             width="600"
             height="400"
-            loading="lazy"
+            loading="<%= index === 0 ? 'eager' : 'lazy' %>"
             decoding="async"
+            <% if (index === 0) { %>fetchpriority="high"<% } %>
             style="height: 220px; object-fit: cover;"
           >
         </a>

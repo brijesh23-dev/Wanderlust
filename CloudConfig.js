@@ -10,6 +10,7 @@ cloudinary.config({
 const storage = cloudinaryStorage({
   cloudinary: cloudinary,
   folder: "wanderlust_DEV",
+  format: "webp",
   allowedFormats: ["png", "jpeg", "jpg"],
 });
 

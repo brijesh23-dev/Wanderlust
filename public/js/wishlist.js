@@ -143,8 +143,22 @@ function createListingCard(listing) {
   const image = document.createElement("img");
   image.src = listing.image.url.replace(
     "/upload",
-    "/upload/w_600,h_400,c_fill,q_auto:good,f_auto/",
+    "/upload/w_480,h_320,c_fill,q_auto:good,f_auto/",
   );
+  image.srcset = [
+    [320, 213],
+    [480, 320],
+    [768, 512],
+  ]
+    .map(
+      ([width, height]) =>
+        `${listing.image.url.replace(
+          "/upload",
+          `/upload/w_${width},h_${height},c_fill,q_auto:good,f_auto/`,
+        )} ${width}w`,
+    )
+    .join(", ");
+  image.sizes = "(min-width: 992px) 33vw, (min-width: 768px) 50vw, 100vw";
   image.className = "card-img-top";
   image.alt = listing.title;
   image.loading = "lazy";

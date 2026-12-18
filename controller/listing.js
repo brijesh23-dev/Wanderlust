@@ -123,8 +123,10 @@ module.exports.createListing = async (req, res) => {
 module.exports.editListing = async (req, res) => {
   const { id } = req.params;
   const listing = await Listing.findById(id);
-  let listingOriginalUrl = listing.image.url;
-  listingOriginalUrl.replace("/upload", "/upload/w_250");
+  const listingOriginalUrl = listing.image.url.replace(
+    "/upload",
+    "/upload/w_480,h_320,c_limit,q_auto:good,f_auto/",
+  );
   res.render("listings/edit.ejs", { listing, listingOriginalUrl });
 };
 

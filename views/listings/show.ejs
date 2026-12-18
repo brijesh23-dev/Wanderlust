@@ -15,9 +15,15 @@
 
                 <img
                     src="<%= listing.image.url.replace('/upload','/upload/w_1200,h_800,c_limit,q_auto:good,f_auto/') %>"
+                    srcset="<%= listing.image.url.replace('/upload','/upload/w_480,h_320,c_limit,q_auto:good,f_auto/') %> 480w,
+                            <%= listing.image.url.replace('/upload','/upload/w_768,h_512,c_limit,q_auto:good,f_auto/') %> 768w,
+                            <%= listing.image.url.replace('/upload','/upload/w_1200,h_800,c_limit,q_auto:good,f_auto/') %> 1200w"
+                    sizes="(min-width: 992px) 66vw, 100vw"
                     loading="eager"
                     fetchpriority="high"
                     decoding="async"
+                    width="1200"
+                    height="800"
                     class="card-img-top show-img"
                     alt="<%= listing.title %>"
                 >
